@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>太阳系模拟</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background-color: #000;
+            color: #fff;
+            font-family: 'Arial', sans-serif;
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+            z-index: 10;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            color: #ffcc00;
+            text-shadow: 0 0 10px rgba(255, 204, 0, 0.7);
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            color: #ccc;
+        }
+        
+        .solar-system {
+            position: relative;
+            width: 800px;
+            height: 800px;
+            margin: 0 auto;
+        }
+        
+        .sun {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 80px;
+            height: 80px;
+            background: radial-gradient(circle, #ffcc00, #ff9900, #ff6600);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            box-shadow: 0 0 50px #ff9900, 0 0 100px #ff6600;
+            z-index: 5;
+        }
+        
+        .orbit {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+        }
+        
+        .planet {
+            position: absolute;
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+        }
+        
+        .mercury-orbit {
+            width: 120px;
+            height: 120px;
+        }
+        
+        .mercury {
+            width: 10px;
+            height: 10px;
+            background: #a6a6a6;
+            top: 50%;
+            left: 100%;
+            animation: orbit 2.4s linear infinite;
+        }
+        
+        .venus-orbit {
+            width: 180px;
+            height: 180px;
+        }
+        
+        .venus {
+            width: 15px;
+            height: 15px;
+            background: #e6c229;
+            top: 50%;
+            left: 100%;
+            animation: orbit 6.2s linear infinite;
+        }
+        
+        .earth-orbit {
+            width: 240px;
+            height: 240px;
+        }
+        
+        .earth {
+            width: 16px;
+            height: 16px;
+            background: #2a7fff;
+            top: 50%;
+            left: 100%;
+            animation: orbit 10s linear infinite;
+        }
+        
+        .mars-orbit {
+            width: 300px;
+            height: 300px;
+        }
+        
+        .mars {
+            width: 12px;
+            height: 12px;
+            background: #c1440e;
+            top: 50%;
+            left: 100%;
+            animation: orbit 18.8s linear infinite;
+        }
+        
+        .jupiter-orbit {
+            width: 380px;
+            height: 380px;
+        }
+        
+        .jupiter {
+            width: 30px;
+            height: 30px;
+            background: #e0ae6f;
+            top: 50%;
+            left: 100%;
+            animation: orbit 118.6s linear infinite;
+        }
+        
+        .saturn-orbit {
+            width: 460px;
+            height: 460px;
+        }
+        
+        .saturn {
+            width: 26px;
+            height: 26px;
+            background: #e3cfac;
+            top: 50%;
+            left: 100%;
+            animation: orbit 294s linear infinite;
+        }
+        
+        .saturn-ring {
+            position: absolute;
+            width: 40px;
+            height: 10px;
+            background: rgba(227, 207, 172, 0.6);
+            border-radius: 50%;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(20deg);
+        }
+        
+        .uranus-orbit {
+            width: 540px;
+            height: 540px;
+        }
+        
+        .uranus {
+            width: 18px;
+            height: 18px;
+            background: #b5e3e3;
+            top: 50%;
+            left: 100%;
+            animation: orbit 840s linear infinite;
+        }
+        
+        .neptune-orbit {
+            width: 620px;
+            height: 620px;
+        }
+        
+        .neptune {
+            width: 17px;
+            height: 17px;
+            background: #3d66fa;
+            top: 50%;
+            left: 100%;
+            animation: orbit 1648s linear infinite;
+        }
+        
+        @keyframes orbit {
+            0% {
+                transform: translate(-50%, -50%) rotate(0deg) translateX(50%) rotate(0deg);
+            }
+            100% {
+                transform: translate(-50%, -50%) rotate(360deg) translateX(50%) rotate(-360deg);
+            }
+        }
+        
+        .planet-info {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.7);
+            padding: 15px;
+            border-radius: 10px;
+            max-width: 500px;
+            text-align: center;
+            display: none;
+            z-index: 10;
+        }
+        
+        .planet-info h3 {
+            color: #ffcc00;
+            margin-bottom: 10px;
+        }
+        
+        .controls {
+            margin-top: 20px;
+            display: flex;
+            gap: 15px;
+            z-index: 10;
+        }
+        
+        button {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        button:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+        
+        .stars {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+        
+        .star {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            animation: twinkle 5s infinite alternate;
+        }
+        
+        @keyframes twinkle {
+            0% { opacity: 0.2; }
+            100% { opacity: 1; }
+        }
+        
+        @media (max-width: 850px) {
+            .solar-system {
+                width: 500px;
+                height: 500px;
+            }
+            
+            .neptune-orbit {
+                width: 400px;
+                height: 400px;
+            }
+            
+            .uranus-orbit {
+                width: 350px;
+                height: 350px;
+            }
+            
+            .saturn-orbit {
+                width: 300px;
+                height: 300px;
+            }
+            
+            .jupiter-orbit {
+                width: 250px;
+                height: 250px;
+            }
+            
+            .mars-orbit {
+                width: 200px;
+                height: 200px;
+            }
+            
+            .earth-orbit {
+                width: 160px;
+                height: 160px;
+            }
+            
+            .venus-orbit {
+                width: 120px;
+                height: 120px;
+            }
+            
+            .mercury-orbit {
+                width: 80px;
+                height: 80px;
+            }
+            
+            .sun {
+                width: 50px;
+                height: 50px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>太阳系模拟</h1>
+        <p class="subtitle">探索我们所在的宇宙家园</p>
+    </div>
+    
+    <div class="solar-system">
+        <div class="stars" id="stars"></div>
+        
+        <div class="sun"></div>
+        
+        <div class="orbit mercury-orbit"></div>
+        <div class="planet mercury" data-name="水星" data-info="水星是太阳系中最小和最靠近太阳的行星。"></div>
+        
+        <div class="orbit venus-orbit"></div>
+        <div class="planet venus" data-name="金星" data-info="金星是太阳系中第二颗行星，以其厚厚的有毒大气层而闻名。"></div>
+        
+        <div class="orbit earth-orbit"></div>
+        <div class="planet earth" data-name="地球" data-info="地球是我们已知的唯一有生命存在的星球，也是我们的家园。"></div>
+        
+        <div class="orbit mars-orbit"></div>
+        <div class="planet mars" data-name="火星" data-info="火星被称为红色星球，是太阳系中与地球最相似的行星。"></div>
+        
+        <div class="orbit jupiter-orbit"></div>
+        <div class="planet jupiter" data-name="木星" data-info="木星是太阳系中最大的行星，是一个气态巨行星。"></div>
+        
+        <div class="orbit saturn-orbit"></div>
+        <div class="planet saturn" data-name="土星" data-info="土星以其壮观的环系而闻名，是太阳系中第二大行星。">
+            <div class="saturn-ring"></div>
+        </div>
+        
+        <div class="orbit uranus-orbit"></div>
+        <div class="planet uranus" data-name="天王星" data-info="天王星是一个冰巨星，它的自转轴几乎与公转轨道平行。"></div>
+        
+        <div class="orbit neptune-orbit"></div>
+        <div class="planet neptune" data-name="海王星" data-info="海王星是太阳系中最远的行星，是一个冰巨星。"></div>
+        
+        <div class="planet-info" id="planetInfo">
+            <h3 id="planetName"></h3>
+            <p id="planetDescription"></p>
+        </div>
+    </div>
+    
+    <div class="controls">
+        <button id="speedUp">加速</button>
+        <button id="speedDown">减速</button>
+        <button id="resetSpeed">重置速度</button>
+    </div>
+
+    <script>
+        // 创建星星背景
+        const starsContainer = document.getElementById('stars');
+        for (let i = 0; i < 200; i++) {
+            const star = document.createElement('div');
+            star.className = 'star';
+            star.style.width = Math.random() * 3 + 'px';
+            star.style.height = star.style.width;
+            star.style.left = Math.random() * 100 + '%';
+            star.style.top = Math.random() * 100 + '%';
+            star.style.animationDelay = Math.random() * 5 + 's';
+            starsContainer.appendChild(star);
+        }
+        
+        // 行星信息显示
+        const planets = document.querySelectorAll('.planet');
+        const planetInfo = document.getElementById('planetInfo');
+        const planetName = document.getElementById('planetName');
+        const planetDescription = document.getElementById('planetDescription');
+        
+        planets.forEach(planet => {
+            planet.addEventListener('mouseover', function() {
+                planetName.textContent = this.getAttribute('data-name');
+                planetDescription.textContent = this.getAttribute('data-info');
+                planetInfo.style.display = 'block';
+            });
+            
+            planet.addEventListener('mouseout', function() {
+                planetInfo.style.display = 'none';
+            });
+        });
+        
+        // 速度控制
+        let speedMultiplier = 1;
+        const planetsWithAnimation = document.querySelectorAll('.planet');
+        
+        document.getElementById('speedUp').addEventListener('click', function() {
+            speedMultiplier *= 1.5;
+            updateAnimationSpeed();
+        });
+        
+        document.getElementById('speedDown').addEventListener('click', function() {
+            speedMultiplier /= 1.5;
+            updateAnimationSpeed();
+        });
+        
+        document.getElementById('resetSpeed').addEventListener('click', function() {
+            speedMultiplier = 1;
+            updateAnimationSpeed();
+        });
+        
+        function updateAnimationSpeed() {
+            planetsWithAnimation.forEach(planet => {
+                const originalDuration = parseFloat(getComputedStyle(planet).animationDuration);
+                planet.style.animationDuration = (originalDuration / speedMultiplier) + 's';
+            });
+        }
+    </script>
+</body>
+</html>
